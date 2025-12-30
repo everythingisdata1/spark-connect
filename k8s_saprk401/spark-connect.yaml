@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-connect
+  namespace: spark
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-connect
+  template:
+    metadata:
+      labels:
+        app: spark-connect
+    spec:
+      containers:
+      - name: spark-connect
+        image: spark-connect:4.1.0   # change if using registry
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 15002
+        env:
+          - name: SPARK_HOME
+            value: /opt/spark
+        volumeMounts:
+          - name: spark-conf
+            mountPath: /opt/spark/conf
+      volumes:
+        - name: spark-conf
+          configMap:
+            name: spark-connect-conf

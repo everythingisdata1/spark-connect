@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spark-connect-conf
+  namespace: spark
+data:
+  spark-defaults.conf: |
+    spark.sql.warehouse.dir=/tmp/spark-warehouse
+    spark.ui.enabled=true
+    spark.eventLog.enabled=false

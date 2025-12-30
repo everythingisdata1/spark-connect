@@ -12,7 +12,7 @@ print(f"Using pyspark version: {os.popen('pip show pyspark | grep Version').read
 # Create Spark Connect session
 spark = (
     SparkSession.builder
-    .remote("sc://localhost:15002")  # Spark Connect URL
+    .remote("sc://localhost:31502")  # Spark Connect URL
     .appName("Spark-Connect-UDF-Demo")
     .getOrCreate()
 )
