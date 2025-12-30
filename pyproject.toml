@@ -1,0 +1,14 @@
+[project]
+name = "spark-connect-demo"
+version = "0.1.0"
+description = "spark-connect-demo"
+readme = "README.md"
+requires-python = "==3.10.12"
+dependencies = [
+    "pyspark[connect]==4.0.1",
+    "numpy",
+    "pandas",
+    "fugue",
+    "packaging",
+    "setuptools>=80.9.0",
+]

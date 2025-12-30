@@ -1,0 +1,6 @@
+logs/*
+/logs/
+.idea
+.venv
+/helm/spark-connect-0.0.1.tgz
+/uv.lock
