@@ -2,8 +2,9 @@
 import os
 
 from pyspark.sql.types import StringType
-
-# os.environ["PYARROW_IGNORE_TIMEZONE"] = "1"
+import pyspark
+print("client:", pyspark.__version__)
+os.environ["PYARROW_IGNORE_TIMEZONE"] = "1"
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import udf, col
@@ -12,8 +13,10 @@ print(f"Using pyspark version: {os.popen('pip show pyspark | grep Version').read
 # Create Spark Connect session
 spark = (
     SparkSession.builder
-    .remote("sc://localhost:31502")  # Spark Connect URL
+    .remote("sc://localhost:15002")  # Spark Connect URL
     .appName("Spark-Connect-UDF-Demo")
+    .config("spark.sql.execution.pandas.inferPandasDictAsMap", "false" )
+    .config("spark.sql.pyspark.legacy.inferMapTypeFromFirstPair.enabled", "false" )
     .getOrCreate()
 )
 

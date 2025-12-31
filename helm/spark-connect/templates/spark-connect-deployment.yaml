@@ -25,7 +25,7 @@ spec:
  # deploy-mode: Whether to launch the driver program locally ("client") or on one of the worker machines inside the cluster ("cluster"). Only client is supported
 # executor-memory: Memory per executor (e.g. 1000M, 2G) (Default: 1G)
  # executor-core: Spark standalone, YARN and Kubernetes only. Number of cores used by each executor. (Default: 1 in YARN and K8S modes, or all available cores on the worker in standalone mode)
-            - /opt/spark/sbin/start-connect-server.sh --master spark://spark-master:{{ .Values.sparkMaster.targetSparkMasterPort }} --deploy-mode client --executor-memory {{ .Values.sparkWorker.sparkWorkerMemory }} --executor-cores {{ .Values.sparkWorker.sparkWorkerCores }} --jars /opt/spark/jars/spark-connect_2.12-3.5.4.jar && tail -f /dev/null
+            - /opt/spark/sbin/start-connect-server.sh --master spark://spark-master:{{ .Values.sparkMaster.targetSparkMasterPort }} --deploy.yaml-mode client --executor-memory {{ .Values.sparkWorker.sparkWorkerMemory }} --executor-cores {{ .Values.sparkWorker.sparkWorkerCores }} --jars /opt/spark/jars/spark-connect_2.12-3.5.4.jar && tail -f /dev/null
           env:
             - name: PYSPARK_PYTHON
               value: python3

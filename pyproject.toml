@@ -10,5 +10,5 @@ dependencies = [
     "pandas",
     "fugue",
     "packaging",
-    "setuptools>=80.9.0",
+    "setuptools",
 ]

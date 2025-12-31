@@ -8,24 +8,97 @@ spec:
   selector:
     matchLabels:
       app: spark-connect
+      spark-role: driver
   template:
     metadata:
       labels:
+        spark-role: driver
         app: spark-connect
     spec:
+      serviceAccountName: spark-sa
+      volumes:
+        - name: executor-pod-template
+          configMap:
+            name: executor-pod-template
+            items:
+              - key: executor-pod-template.yaml.template
+                path: executor-pod-template.yaml.template
+        - name: spark-properties
+          configMap:
+            name: spark-properties
+            items:
+              - key: spark-properties.conf.template
+                path: spark-properties.conf.template
       containers:
       - name: spark-connect
-        image: spark-connect:4.1.0   # change if using registry
+        image: spark-connect:4.1.0
         imagePullPolicy: IfNotPresent
+
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            set -e
+            envsubst < /opt/spark/conf/spark-properties.conf.template > /opt/spark/spark-properties.conf
+            envsubst < /opt/spark/conf/executor-pod-template.yaml.template > /opt/spark/executor-pod-template.yaml
+      
+            exec /opt/spark/bin/spark-submit \
+              --class org.apache.spark.sql.connect.service.SparkConnectServer \
+              --properties-file /opt/spark/spark-properties.conf \
+              local:///opt/spark/jars/spark-connect-server_2.12-4.1.0.jar
+
         ports:
-          - containerPort: 15002
+          - name: spark-ui
+            containerPort: 4040
+            protocol: TCP
+          - name: spark-connect
+            containerPort: 15002
+            protocol: TCP
         env:
-          - name: SPARK_HOME
-            value: /opt/spark
+          - name: SPARK_DRIVER_HOST
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
+          - name: SPARK_DRIVER_POD_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
+          - name: SPARK_EXECUTOR_AFFINITY_ID
+            value: "3bd2c964-88f7-4061-8c73-e881ac1b76c4"
+          - name: SPARK_LOCAL_DIRS
+            value: /tmp
+        livenessProbe:
+          initialDelaySeconds: 60
+          periodSeconds: 20
+          timeoutSeconds: 5
+          failureThreshold: 6
+          successThreshold: 1
+          httpGet:
+            path: /
+            port: spark-ui
+        readinessProbe:
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+          successThreshold: 1
+          httpGet:
+            path: /
+            port: spark-ui
+        lifecycle:
+          preStop:
+            exec:
+              command:
+                - "/opt/spark/sbin/stop-connect-server.sh"
         volumeMounts:
-          - name: spark-conf
-            mountPath: /opt/spark/conf
-      volumes:
-        - name: spark-conf
-          configMap:
-            name: spark-connect-conf
+          - name: executor-pod-template
+            mountPath: /opt/spark/conf/executor-pod-template.yaml.template
+            subPath: executor-pod-template.yaml.template
+          - name: spark-properties
+            mountPath: /opt/spark/conf/spark-properties.conf.template
+            subPath: spark-properties.conf.template
+        resources:
+          requests:
+            cpu: 1
+            memory: "2432Mi"
+          limits:
+            memory: "2432Mi"
